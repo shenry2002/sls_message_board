@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>石榴树寄语 · 互动留言板</title>
+  <!-- Font Awesome 6 图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #fbf5ef 0%, #fef4e7 100%);
+      position: relative;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 帕米尔山脉剪影 */
+    .mountain-bg {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(transparent 20%, rgba(62,79,66,0.08) 80%);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mountain-bg::before {
+      content: "🏔️🏔️🏔️";
+      position: absolute;
+      bottom: 20px;
+      left: 5%;
+      font-size: 100px;
+      opacity: 0.1;
+      white-space: nowrap;
+      color: #4a5c4c;
+      letter-spacing: 40px;
+    }
+    .mountain-bg::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+      background: linear-gradient(to top, rgba(197,58,58,0.06), transparent);
+    }
+    .gallery-wrapper {
+      max-width: 1280px;
+      width: 100%;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 48px 48px 40px 40px;
+      box-shadow: 0 20px 40px -10px rgba(120,50,30,0.15);
+      padding: 2.5rem 2rem;
+      border: 1px solid rgba(197,58,58,0.15);
+      position: relative;
+      z-index: 10;
+    }
+    /* 石榴树·寄语墙头 */
+    .pomegranate-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      border-bottom: 2px dashed #C53A3A;
+      padding-bottom: 1.5rem;
+    }
+    .tree-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tree-icon {
+      font-size: 2.8rem;
+      color: #6f4e37;
+      filter: drop-shadow(0 6px 6px rgba(197,58,58,0.2));
+    }
+    .tree-icon i {
+      background: linear-gradient(145deg, #9f5e3a, #7a4a2e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pomegranate-cluster {
+      display: flex;
+      margin-left: 5px;
+    }
+    .seed {
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle at 40% 40%, #e67946, #C53A3A);
+      border-radius: 70% 30% 60% 40% / 50% 60% 40% 50%;
+      margin-left: -8px;
+      box-shadow: 0 2px 6px rgba(170,40,40,0.5);
+      border: 1px solid rgba(255,215,0,0.3);
+    }
+    .seed:nth-child(2) { background: radial-gradient(#ff7e5f, #b33b3b); transform: scale(0.95); }
+    .seed:nth-child(3) { background: radial-gradient(#ff9472, #a13535); transform: scale(1.1); }
+    .seed:nth-child(4) { background: radial-gradient(#ffa07a, #a52a2a); }
+    .seed:nth-child(5) { background: radial-gradient(#ff8c69, #b34242); margin-left: -5px; }
+    .slogan {
+      text-align: right;
+    }
+    .slogan h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #C53A3A, #b34b4b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.2rem;
+    }
+    .slogan p {
+      color: #6b4f3c;
+      font-weight: 500;
+      font-size: 1.1rem;
+      border-left: 4px solid #C49A6C;
+      padding-left: 12px;
+      background: rgba(196,154,108,0.08);
+      border-radius: 0 20px 20px 0;
+    }
+    /* 石榴籽卡片网格 */
+    .seed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 24px;
+      margin: 2rem 0 2.5rem;
+    }
+    .message-card {
+      background: white;
+      border-radius: 32px 20px 32px 16px;
+      padding: 1.6rem 1.2rem 1.2rem;
+      box-shadow: 0 15px 25px -8px rgba(140,60,40,0.12);
+      border-left: 6px solid #C53A3A;
+      border-bottom: 4px solid rgba(197,58,58,0.2);
+      transition: 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      backdrop-filter: blur(4px);
+      background: linear-gradient(145deg, #fffdfa, #fffbf5);
+    }
+    .message-card:hover {
+      transform: translateY(-6px);
+      border-left-width: 8px;
+      box-shadow: 0 22px 35px -10px #C53A3A40;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #392b26;
+    }
+    .author i {
+      color: #C49A6C;
+      font-size: 0.9rem;
+    }
+    .delete-btn {
+      color: #b38b7a;
+      font-size: 0.95rem;
+      padding: 6px 8px;
+      border-radius: 30px;
+      transition: 0.2s;
+      cursor: pointer;
+      background: rgba(197,58,58,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .delete-btn:hover {
+      color: #C53A3A;
+      background: rgba(197,58,58,0.15);
+    }
+    .timestamp {
+      font-size: 0.7rem;
+      color: #8f7b6e;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .message-content {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #2d2a24;
+      margin: 12px 0 8px;
+      word-break: break-word;
+      background: rgba(255,235,220,0.2);
+      padding: 10px 6px;
+      border-radius: 16px;
+      flex: 1;
+    }
+    /* 留言表单 */
+    .form-section {
+      background: rgba(255,241,232,0.6);
+      border-radius: 60px 60px 40px 40px;
+      padding: 2rem 2rem 1.8rem;
+      margin-top: 0.5rem;
+      border: 1px solid #ffdad3;
+    }
+    .form-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #572e26;
+      margin-bottom: 24px;
+    }
+    .form-title i {
+      font-size: 1.8rem;
+      color: #C53A3A;
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-end;
+    }
+    .input-group {
+      flex: 1 1 200px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #7b4d3e;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .input-group input,
+    .input-group textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 50px;
+      background: white;
+      border: 1px solid #ffe2d4;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      outline: none;
+    }
+    .input-group textarea {
+      border-radius: 30px;
+      resize: vertical;
+      min-height: 90px;
+    }
+    .input-group input:focus,
+    .input-group textarea:focus {
+      border-color: #C53A3A;
+      box-shadow: 0 0 0 3px rgba(197,58,58,0.1);
+    }
+    .submit-btn {
+      background: #C53A3A;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 16px #C53A3A60;
+      border: 1px solid #ffc5b4;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .submit-btn i {
+      color: white;
+    }
+    .submit-btn:hover {
+      background: #a12929;
+      transform: scale(1.02);
+    }
+    /* 底部纯享版：“疆”爱，进行到底！ */
+    .footer-pure {
+      margin-top: 32px;
+      text-align: center;
+      color: #C53A3A;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      border-top: 1px dashed #C49A6C;
+      padding-top: 30px;
+      padding-bottom: 10px;
+      text-shadow: 0 2px 8px rgba(197,58,58,0.2);
+    }
+    .empty-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 60px;
+      color: #7a5a4a;
+      font-size: 1.2rem;
+      border: 2px dashed #C49A6C;
+    }
+    @media (max-width: 700px) {
+      .gallery-wrapper { padding: 1.8rem 1.2rem; }
+      .slogan h1 { font-size: 1.7rem; }
+      .tree-icon { font-size: 2rem; }
+      .footer-pure { font-size: 1.3rem; }
+    }
+    @media (max-width: 500px) {
+      .seed-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mountain-bg"></div>
+
+  <div class="gallery-wrapper">
+    <!-- 石榴树寄语 · 互动留言板（无任何预设留言） -->
+    <div class="pomegranate-header">
+      <div class="tree-title">
+        <span class="tree-icon"><i class="fas fa-tree"></i></span>
+        <div class="pomegranate-cluster">
+          <span class="seed"></span>
+          <span class="seed"></span>
+          <span class="seed"></span>
+          <span class="seed"></span>
+          <span class="seed"></span>
+        </div>
+        <span style="font-size:1.8rem; margin-left:6px;">🌹</span>
+      </div>
+      <div class="slogan">
+        <h1>石榴树寄语</h1>
+        <p>互动留言板</p>
+      </div>
+    </div>
+
+    <!-- 留言卡片展示区（初始为空，全由用户添加） -->
+    <div id="message-grid" class="seed-grid"></div>
+
+    <!-- 留言表单：姓名默认“南京”，提示地点 -->
+    <div class="form-section">
+      <div class="form-title">
+        <i class="fas fa-pencil-alt"></i>
+        <h2 style="color:#572e26; font-weight:650;">在石榴树上系上你的心里话</h2>
+      </div>
+      <div class="form-row">
+        <div class="input-group">
+          <label><i class="fas fa-user"></i> 姓名 / 昵称</label>
+          <input type="text" id="visitor-name" value="南京" placeholder="如：南京、无锡、常州、昆山" maxlength="30">
+        </div>
+        <div class="input-group" style="flex:2">
+          <label><i class="fas fa-heart"></i> 寄语内容 <span style="color:#C53A3A; font-weight:400;">（2~200字）</span></label>
+          <textarea id="visitor-message" placeholder="写下对克州、对援疆工作者的祝福，或分享你的戍边心声……" maxlength="200"></textarea>
+        </div>
+        <div style="display: flex; align-items: center;">
+          <button class="submit-btn" id="submit-message-btn">
+            <i class="fas fa-pomegranate"></i> 挂上石榴树
+          </button>
+        </div>
+      </div>
+      <p style="margin-top:16px; color:#a55a4a; font-size:0.85rem;">
+        <i class="fas fa-info-circle"></i> 每一句寄语都将化作一枚石榴籽，永久保存在这片同心林
+      </p>
+    </div>
+
+    <!-- 底部纯享版：只有“疆”爱，进行到底！ -->
+    <div class="footer-pure">
+      “疆”爱，进行到底！
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 本地存储 ----------
+      const STORAGE_KEY = 'pomegranate_messages_suke15';
+
+      // 留言数组，初始为空（没有任何预设留言）
+      let messages = [];
+
+      // DOM 元素
+      const gridEl = document.getElementById('message-grid');
+      const nameInput = document.getElementById('visitor-name');
+      const msgInput = document.getElementById('visitor-message');
+      const submitBtn = document.getElementById('submit-message-btn');
+
+      // ---------- 加载数据：若本地存储有数据则加载，否则保持空数组 ----------
+      function loadMessages() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            messages = JSON.parse(stored);
+            // 确保每条都有id
+            messages = messages.map((msg, idx) => {
+              if (!msg.id) msg.id = Date.now() + idx;
+              return msg;
+            });
+          } catch(e) {
+            messages = [];  // 解析失败则置空
+          }
+        } else {
+          messages = [];    // 无存储数据，完全空白
+        }
+        // 按时间倒序
+        messages.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || '') || b.id - a.id);
+        saveToLocal();
+      }
+
+      function saveToLocal() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      }
+
+      // 防XSS转义
+      function escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // ---------- 删除单条留言（撤销自己写的）----------
+      function deleteMessage(id) {
+        const idStr = String(id);
+        messages = messages.filter(msg => String(msg.id) !== idStr);
+        saveToLocal();
+        renderMessages();
+      }
+
+      // ---------- 渲染卡片 ----------
+      function renderMessages() {
+        if (!gridEl) return;
+        if (!messages || messages.length === 0) {
+          gridEl.innerHTML = `<div class="empty-message">
+            <i class="fas fa-leaf" style="font-size:2.5rem; color:#C49A6C;"></i>
+            <p style="margin-top:16px;">石榴树静候佳音 · 写下第一句寄语吧</p>
+          </div>`;
+          return;
+        }
+
+        let html = '';
+        // 倒序排列（最新的在前）
+        const sorted = [...messages].sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || '') || b.id - a.id);
+        sorted.forEach(msg => {
+          const author = msg.name || '访客';
+          const content = msg.message || '...';
+          const time = msg.timestamp || new Date().toLocaleString('zh-CN', { hour12: false });
+          html += `<div class="message-card">
+            <div class="card-header">
+              <span class="author"><i class="fas fa-user-circle"></i> ${escapeHTML(author)}</span>
+              <span class="delete-btn" data-id="${msg.id}" title="撤销这条留言">
+                <i class="fas fa-trash-alt"></i>
+              </span>
+            </div>
+            <div class="message-content">“ ${escapeHTML(content)} ”</div>
+            <div class="timestamp"><i class="far fa-calendar-alt"></i> ${escapeHTML(time)}</div>
+          </div>`;
+        });
+        gridEl.innerHTML = html;
+      }
+
+      // ---------- 添加留言 ----------
+      function addMessage(name, messageText) {
+        if (!messageText || messageText.trim() === '') {
+          alert('寄语内容不能空白噢～');
+          return false;
+        }
+        if (messageText.length > 200) {
+          alert('寄语请控制在200字以内');
+          return false;
+        }
+        const cleanName = (name && name.trim() !== '') ? name.trim() : '访客';
+        const cleanMsg = messageText.trim().substring(0, 200);
+        const now = new Date();
+        const formattedTime = now.getFullYear() + '-' + 
+          String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+          String(now.getDate()).padStart(2, '0') + ' ' + 
+          String(now.getHours()).padStart(2, '0') + ':' + 
+          String(now.getMinutes()).padStart(2, '0');
+
+        const newMsg = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: cleanName,
+          message: cleanMsg,
+          timestamp: formattedTime
+        };
+        messages.push(newMsg);
+        messages.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || '') || b.id - a.id);
+        saveToLocal();
+        renderMessages();
+        return true;
+      }
+
+      // ---------- 全局事件监听 ----------
+      function bindEvents() {
+        // 提交留言
+        submitBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const name = nameInput.value;
+          const content = msgInput.value;
+          const success = addMessage(name, content);
+          if (success) {
+            msgInput.value = '';   // 清空寄语框，保留姓名
+          }
+        });
+
+        // 撤销留言（事件委托）
+        gridEl.addEventListener('click', function(e) {
+          const deleteSpan = e.target.closest('.delete-btn');
+          if (!deleteSpan) return;
+          e.preventDefault();
+          const id = deleteSpan.getAttribute('data-id');
+          if (id) {
+            if (confirm('确定撤销这条留言吗？')) {
+              deleteMessage(id);
+            }
+          }
+        });
+      }
+
+      // ---------- 初始化 ----------
+      function init() {
+        loadMessages();
+        renderMessages();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
